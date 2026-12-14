@@ -2,7 +2,7 @@
 
 ## Статус
 
-Запропоновано
+Прийнято, https://github.com/tylpanix/engineering-culture_2026/pull/16
 
 ## Контекст
 
