@@ -17,6 +17,8 @@
 використовую префікс `feat/`, наприклад `feat/event-status-filter`; для
 виправлення — `fix/`, наприклад `fix/empty-event-title`; для документації —
 `docs/`, наприклад `docs/passport`.
+Для обслуговчих змін використовую `chore/`, наприклад `chore/code-style`; для
+рефакторингу — `refactor/`, наприклад `refactor/pricing`.
 
 ## Коміти
 
