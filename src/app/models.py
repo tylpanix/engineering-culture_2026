@@ -3,7 +3,7 @@
 from datetime import datetime
 from enum import Enum
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class ItemStatus(str, Enum):
@@ -16,6 +16,19 @@ class ItemCreate(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     description: str = ""
     status: ItemStatus = ItemStatus.new
+
+
+class ItemUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    description: str | None = None
+    status: ItemStatus | None = None
+
+    @field_validator("title", "description", "status", mode="before")
+    @classmethod
+    def reject_null_values(cls, value: object) -> object:
+        if value is None:
+            raise ValueError("Поле не може бути null")
+        return value
 
 
 class Item(ItemCreate):
