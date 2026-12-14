@@ -32,7 +32,8 @@ curl http://127.0.0.1:8000/health
 
 Інтерактивна документація API доступна за адресою
 `http://127.0.0.1:8000/docs`. Основні операції працюють через `GET /items`,
-`POST /items`, `GET /items/{item_id}` та `DELETE /items/{item_id}`.
+`POST /items`, `GET /items/{item_id}`, `PATCH /items/{item_id}` та
+`DELETE /items/{item_id}`.
 
 ### Видалити подію
 
@@ -41,6 +42,19 @@ curl http://127.0.0.1:8000/health
 
 ```bash
 curl -i -X DELETE http://127.0.0.1:8000/items/1
+```
+
+### Оновити подію
+
+`PATCH /items/{item_id}` приймає довільний набір полів `title`,
+`description` та `status`. Поля, яких немає в запиті, зберігають свої значення.
+Статус може бути `new`, `in_progress` або `done`. Запит для невідомого
+ідентифікатора повертає `404`.
+
+```bash
+curl -X PATCH http://127.0.0.1:8000/items/1 \
+  -H 'Content-Type: application/json' \
+  -d '{"status":"in_progress"}'
 ```
 
 ## Конфігурація
