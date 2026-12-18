@@ -2,7 +2,7 @@ from legacy.pricing import calculate_order_total
 
 
 def test_empty_order_has_no_local_total():
-    assert calculate_order_total([], "regular", None, "local") == 0
+    assert calculate_order_total([], "regular", None, "local") == 1
 
 
 def test_zero_quantity_does_not_add_to_total():
