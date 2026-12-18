@@ -1,3 +1,5 @@
+[![CI](https://github.com/tylpanix/engineering-culture_2026/actions/workflows/ci.yml/badge.svg)](https://github.com/tylpanix/engineering-culture_2026/actions/workflows/ci.yml)
+
 # Афіша подій
 
 Афіша подій — невеликий HTTP-сервіс для ведення списку подій. Організатор може
@@ -76,3 +78,4 @@ make lint
 - `tests/` — автоматизовані перевірки сервісу;
 - `backlog.md` — список функцій із критеріями приймання;
 - `CONTRIBUTING.md` — правила роботи з гілками, комітами та pull request.
+# Перший запуск
