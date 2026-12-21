@@ -82,10 +82,10 @@ make lint
 ## Запуск з релізу
 
 Образ релізу доступний у GitHub Container Registry. Для запуску Docker має бути
-встановлений і мати доступ до GHCR:
+встановлений і мати доступ до GHCR. Потрібно явно задати `APP_ENV`:
 
 ```bash
-docker run --rm -p 8000:8000 ghcr.io/tylpanix/engineering-culture_2026:v0.1.0
+docker run --rm -p 8000:8000 -e APP_ENV=production ghcr.io/tylpanix/engineering-culture_2026:v0.1.1
 ```
 
 Після запуску перевірте доступність сервісу командою `curl http://127.0.0.1:8000/health`.
