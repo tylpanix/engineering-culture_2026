@@ -10,6 +10,11 @@ docker run --name event-board -p 8000:8000 -e APP_ENV=production ghcr.io/tylpani
 
 ## Як перевірити, що сервіс живий
 
+Локальна перевірка стану і версії:
+
+```bash
+curl http://127.0.0.1:8000/health
+```
 ```bash
 curl http://127.0.0.1:8000/health
 ```
@@ -18,6 +23,17 @@ curl http://127.0.0.1:8000/health
 
 ## Де логи
 
+Локально запити записуються одним JSON-рядком у потік помилок застосунку; щоб зберегти їх у файл, перенаправте обидва потоки команди `make run`:
+
+```bash
+make run > service.log 2>&1
+```
+
+У контейнері логи читаються через `docker logs`:
+
+```bash
+docker logs --tail=100 -f event-board
+```
 ```bash
 docker logs --tail=100 -f event-board
 ```
