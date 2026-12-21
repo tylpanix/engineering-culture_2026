@@ -2,7 +2,7 @@
 
 ## Статус
 
-Прийнято, 21.12.2026. Pull request: буде додано після відкриття PR.
+Прийнято, 21.12.2026. https://github.com/tylpanix/engineering-culture_2026/pull/46
 
 ## Контекст
 
