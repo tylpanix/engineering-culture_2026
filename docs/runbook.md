@@ -47,3 +47,20 @@ docker logs --tail=100 -f event-board
 ```bash
 docker run --rm -p 8000:8000 -e APP_ENV=production ghcr.io/tylpanix/engineering-culture_2026:v0.1.0
 ```
+
+## Інцидент із відповідями 500
+
+Порахуйте помилки й перевірте перший запис:
+
+```bash
+grep -c '"status": 500' incident.log
+grep -m1 '"status": 500' incident.log
+```
+
+Якщо `GET /items` падає після ротації вікна статистики, у fix-гілці приберіть імпорт `window` і виклик `window.observe()` зі `src/app/storage.py`, потім відкрийте pull request. Після злиття перезапустіть сервіс і перевірте його:
+
+```bash
+python tools/healthcheck.py http://127.0.0.1:8000
+```
+
+Пов’язаний розбір: [постмортем інциденту 2026-12-21](postmortems/2026-12-21-items-500.md).
