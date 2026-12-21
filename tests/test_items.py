@@ -15,3 +15,11 @@ def test_created_item_is_readable_back():
 
     assert client.get("/items").json() != []
     assert client.get(f"/items/{item_id}").json()["title"] == "Перший запис"
+
+
+def test_create_rejects_description_over_limit():
+    storage.clear()
+
+    response = client.post("/items", json={"title": "Event", "description": "x" * 2001})
+
+    assert response.status_code == 422
