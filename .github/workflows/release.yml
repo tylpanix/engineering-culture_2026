@@ -1,0 +1,106 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Забрати код
+        uses: actions/checkout@v7
+
+      - name: Ім'я образу і номер версії
+        run: |
+          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+          echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+
+      - name: Увійти в GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Зібрати образ
+        run: make build IMAGE="$IMAGE" TAG="$GITHUB_REF_NAME"
+
+      - name: Опублікувати образ
+        run: docker push "$IMAGE:$GITHUB_REF_NAME"
+
+      - name: Release notes з CHANGELOG.md
+        run: |
+          awk -v v="$VERSION" '$0 ~ "^## \\[" v "\\]" {found=1; next} /^## \[|^\[/ {found=0} found' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then
+            echo "У CHANGELOG.md немає розділу [$VERSION]. Допишіть його через pull request і поставте тег заново." >&2
+            exit 1
+          fi
+
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
+            || gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md
+
+      - name: Перевірити публічний образ v0.1.0
+        if: github.ref_name == 'v0.1.0'
+        run: |
+          docker logout ghcr.io
+          docker pull "$IMAGE:$GITHUB_REF_NAME"
+          docker run -d --rm --name release-check-v010 -p 8000:8000 "$IMAGE:$GITHUB_REF_NAME"
+          trap 'docker stop release-check-v010 >/dev/null 2>&1 || true' EXIT
+          for attempt in $(seq 1 20); do
+            response=$(curl -fsS http://127.0.0.1:8000/health || true)
+            if echo "$response" | grep -F '"version":"0.1.0"'; then
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs release-check-v010
+          exit 1
+
+      - name: Запустити v0.1.1, відкотити на v0.1.0 і перевірити конфігурацію
+        if: github.ref_name == 'v0.1.1'
+        run: |
+          docker logout ghcr.io
+          docker pull "$IMAGE:v0.1.1"
+          docker pull "$IMAGE:v0.1.0"
+
+          started_at=$(date +%s)
+          set +e
+          docker run --rm -p 8000:8000 "$IMAGE:v0.1.1" > failed-v011.log 2>&1
+          failed_status=$?
+          set -e
+          cat failed-v011.log
+          test "$failed_status" -ne 0
+          grep -F 'Змінна оточення APP_ENV не задана' failed-v011.log
+
+          docker run -d --rm --name rollback-v010 -p 8000:8000 "$IMAGE:v0.1.0"
+          trap 'docker stop rollback-v010 >/dev/null 2>&1 || true' EXIT
+          for attempt in $(seq 1 20); do
+            response=$(curl -fsS http://127.0.0.1:8000/health || true)
+            if echo "$response" | grep -F '"version":"0.1.0"'; then
+              finished_at=$(date +%s)
+              elapsed_seconds=$((finished_at - started_at))
+              echo "Відкат до /health 0.1.0 зайняв ${elapsed_seconds} секунд ($(((elapsed_seconds + 59) / 60)) хвилина/хвилини)."
+              break
+            fi
+            sleep 1
+          done
+          test "${elapsed_seconds:-0}" -gt 0
+          docker stop rollback-v010 >/dev/null
+
+          docker run -d --rm --name configured-v011 -p 8000:8000 -e APP_ENV=production "$IMAGE:v0.1.1"
+          trap 'docker stop configured-v011 >/dev/null 2>&1 || true' EXIT
+          for attempt in $(seq 1 20); do
+            response=$(curl -fsS http://127.0.0.1:8000/health || true)
+            if echo "$response" | grep -F '"version":"0.1.1"'; then
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs configured-v011
+          exit 1

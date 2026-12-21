@@ -78,3 +78,14 @@ make lint
 - `tests/` — автоматизовані перевірки сервісу;
 - `backlog.md` — список функцій із критеріями приймання;
 - `CONTRIBUTING.md` — правила роботи з гілками, комітами та pull request.
+
+## Запуск з релізу
+
+Образ релізу доступний у GitHub Container Registry. Для запуску Docker має бути
+встановлений і мати доступ до GHCR:
+
+```bash
+docker run --rm -p 8000:8000 ghcr.io/tylpanix/engineering-culture_2026:v0.1.0
+```
+
+Після запуску перевірте доступність сервісу командою `curl http://127.0.0.1:8000/health`.
